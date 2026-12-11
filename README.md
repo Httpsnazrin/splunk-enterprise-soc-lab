@@ -24,7 +24,7 @@ A Windows endpoint VM with Universal Forwarder + Sysmon is planned once the VM i
 
 ### Phase A — Architecture & Data Pipeline
 - [x] Step 1 — Environment discovery
-- [ ] Step 2 — Splunk Web & internal pipeline observation (`_internal`, `metrics.log`)
+- [x] Step 2 — Splunk Web & internal pipeline observation (`_internal`, `metrics.log`) — [data-pipeline.md](architecture/data-pipeline.md)
 
 ### Phase B — Universal Forwarder
 - [ ] Blocked: Windows10 VM not booting (to be troubleshot)
@@ -39,7 +39,8 @@ A Windows endpoint VM with Universal Forwarder + Sysmon is planned once the VM i
 - [ ] nullQueue, index routing, metadata rewriting
 
 ### Phase F — Index Management
-- [ ] Dedicated index app, retention, sizing
+- [x] Step 3 — Dedicated index app `TA_lab_indexes` + `custom_lab` (2 GB / 30 days) — [index-management.md](architecture/index-management.md)
+- [ ] Limits for legacy indexes, more lab indexes
 
 ### Phase G — SPL & SOC Investigation
 - [ ] Investigation queries
