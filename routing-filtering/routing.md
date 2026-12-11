@@ -64,3 +64,68 @@ index=custom_lab sourcetype=lab:auth earliest=0
 - Always validate a drop regex with `| regex` on real data before deploying.
 - Make drop regexes narrow and positional.
 - `count(eval(condition))` = conditional counting in `stats`.
+
+---
+
+# Phase E — Step 9: Routing failed logins to a separate index
+
+**Status:** ✅ Completed (2026-12-11)
+
+## Goal
+
+Send `status=failure` events of `lab:auth` to a dedicated `security_lab` index (90-day retention, separately permissionable); everything else stays in `custom_lab`.
+
+## Configuration
+
+```ini
+# indexes.conf (TA_lab_indexes) — create the target index FIRST
+[security_lab]
+homePath   = $SPLUNK_DB\security_lab\db
+coldPath   = $SPLUNK_DB\security_lab\colddb
+thawedPath = $SPLUNK_DB\security_lab\thaweddb
+maxTotalDataSizeMB = 2048
+frozenTimePeriodInSecs = 7776000
+
+# transforms.conf (TA_lab_parsing)
+[lab_route_failures]
+REGEX = \sstatus=failure\s
+DEST_KEY = _MetaData:Index
+FORMAT = security_lab
+
+# props.conf [lab:auth]
+TRANSFORMS-route_failures = lab_route_failures
+```
+
+Regex validated first on indexed data (`| regex _raw="\sstatus=failure\s" | stats count by log_level, status` → only `WARN / failure = 24`).
+
+## Troubleshooting log
+
+1. **First attempt used `DEST_KEY = _MTA:index` — wrong key.** Splunk accepted it silently: `btool check` and `| rest /services/configs/conf-transforms` showed the stanza loaded, the regex matched, the index existed — but events stayed in `custom_lab`. Correct key: **`_MetaData:Index`**. Lesson: valid syntax ≠ valid semantics; an unknown `DEST_KEY` is not an error.
+2. Diagnosis path: compare live config (`| rest /services/configs/conf-props/lab:auth`, `conf-transforms`, `data/indexes`) with `btool --debug`; then re-test with fresh data under the current config.
+3. Re-testing used `splunk add oneshot <file> -index ... -sourcetype ...` (one-time ingest, no inputs.conf / restart). Each test file had a changed first line so its CRC differed from earlier files.
+4. `oneshot` does not consult the fishbucket for duplicates — running it twice indexed every event twice (140 instead of 70). Real-world duplicate-event cause.
+
+## Result
+
+```spl
+(index=custom_lab OR index=security_lab) source=*v6* earliest=0
+| stats count by index, status
+```
+
+| index | status | count |
+|---|---|---|
+| custom_lab | error | 8 |
+| custom_lab | success | 84 |
+| security_lab | failure | 48 |
+
+(Counts doubled because the file was oneshot-ingested twice; ratio 4 / 42 / 24 per copy. No DEBUG events — Step 8 filter still active.)
+
+## Other metadata keys
+
+| DEST_KEY | Rewrites |
+|---|---|
+| `queue` | Processing queue (`nullQueue` = drop) |
+| `_MetaData:Index` | Destination index |
+| `MetaData:Sourcetype` | Sourcetype (FORMAT = `sourcetype::<name>`) |
+| `MetaData:Host` | Host (FORMAT = `host::<name>`) |
+| `_raw` | Event text (masking) |

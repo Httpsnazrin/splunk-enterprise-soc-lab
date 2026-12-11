@@ -38,7 +38,7 @@ A Windows endpoint VM with Universal Forwarder + Sysmon is planned once the VM i
 
 ### Phase E — Filtering & Routing
 - [x] Step 8 — Filtering DEBUG events with nullQueue — [routing-filtering/routing.md](routing-filtering/routing.md)
-- [ ] Step 9 — Routing events to a different index
+- [x] Step 9 — Routing failed logins to `security_lab` (`_MetaData:Index`) — [routing-filtering/routing.md](routing-filtering/routing.md)
 
 ### Phase F — Index Management
 - [x] Step 3 — Dedicated index app `TA_lab_indexes` + `custom_lab` (2 GB / 30 days) — [index-management.md](architecture/index-management.md)
