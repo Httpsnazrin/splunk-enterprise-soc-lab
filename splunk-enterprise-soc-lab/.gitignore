@@ -1,0 +1,13 @@
+# Never commit Splunk secrets or credentials
+splunk.secret
+passwd
+*.pem
+*.key
+user-seed.conf
+server.conf
+authentication.conf
+
+# Local / OS files
+Thumbs.db
+desktop.ini
+.DS_Store
