@@ -37,7 +37,8 @@ A Windows endpoint VM with Universal Forwarder + Sysmon is planned once the VM i
 - [x] Step 7 — Field extraction (search-time vs index-time, app scope) — [parsing/field-extraction.md](parsing/field-extraction.md)
 
 ### Phase E — Filtering & Routing
-- [ ] nullQueue, index routing, metadata rewriting
+- [x] Step 8 — Filtering DEBUG events with nullQueue — [routing-filtering/routing.md](routing-filtering/routing.md)
+- [ ] Step 9 — Routing events to a different index
 
 ### Phase F — Index Management
 - [x] Step 3 — Dedicated index app `TA_lab_indexes` + `custom_lab` (2 GB / 30 days) — [index-management.md](architecture/index-management.md)
