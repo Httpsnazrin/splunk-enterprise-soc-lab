@@ -34,7 +34,7 @@ A Windows endpoint VM with Universal Forwarder + Sysmon is planned once the VM i
 
 ### Phase D — Log Parsing
 - [x] Steps 4–6 — Sample log, monitor input, event breaking & timestamps — [parsing/event-breaking-and-timestamps.md](parsing/event-breaking-and-timestamps.md)
-- [ ] Step 7 — Field extraction (search-time vs index-time)
+- [x] Step 7 — Field extraction (search-time vs index-time, app scope) — [parsing/field-extraction.md](parsing/field-extraction.md)
 
 ### Phase E — Filtering & Routing
 - [ ] nullQueue, index routing, metadata rewriting
